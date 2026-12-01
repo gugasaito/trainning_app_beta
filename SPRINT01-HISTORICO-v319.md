@@ -1,3 +1,7 @@
+# Histórico de implementação e revisão no beta
+
+Este documento registra a revisão anterior. Para este pacote de PRODUÇÃO v3.19.2, siga PUBLICAR-SPRINT01-v3.19.2.md.
+
 # Sprint 01 — Histórico em foco — v3.19.2 BETA
 
 Entrega local preparada em 27/11/2026. Demandas FB-029, FB-030, FB-031, FB-033, FB-034 e FB-035 em revisão. Nada foi enviado ao GitHub nem publicado.
