@@ -1,4 +1,3 @@
-const reducedMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 
 export async function workoutCountdown(){
@@ -13,49 +12,9 @@ export async function workoutCountdown(){
   const ring=dialog.firstElementChild;
   for(const number of [3,2,1]){
    ring.textContent=number;
-   ring.classList.remove('countdown-pulse');
-   void ring.offsetWidth;
-   ring.classList.add('countdown-pulse');
    await delay(1000);
   }
-  ring.textContent='Vai!';
-  ring.classList.add('countdown-burst');
-  if(!reducedMotion())await delay(340);
  }finally{dialog.remove();}
-}
-
-export function workoutEffect(type,label=''){
- document.querySelector('.workout-effect')?.remove();
- if(reducedMotion()&&!label)return;
- const effect=document.createElement('div');
- effect.className='workout-effect effect-'+type;
- effect.setAttribute('aria-hidden','true');
- if(type==='lift'){
-  effect.innerHTML='<div class="lifting-bar"><i></i><i></i></div>';
- }else if(!reducedMotion()){
-  const plates=type==='plates',finale=type==='finale';
-  const count=plates?12:finale?54:34;
-  const fragment=document.createDocumentFragment();
-  for(let index=0;index<count;index++){
-   const particle=document.createElement('i');
-   const angle=2*Math.PI*index/count,reach=.58+(index%5)*.13;
-   particle.style.setProperty('--dx',Math.cos(angle)*reach*54+'vw');
-   particle.style.setProperty('--dy',Math.sin(angle)*reach*44+'vh');
-   particle.style.setProperty('--angle',angle+'rad');
-   particle.style.setProperty('--delay',index%6*26+'ms');
-   particle.style.setProperty('--spin',(index%2?1:-1)*(440+index*27)+'deg');
-   particle.style.setProperty('--size',(plates?43+index%5*10:12+index%4*7)+'px');
-   fragment.append(particle);
-  }
-  effect.append(fragment);
- }
- if(label){
-  const text=document.createElement('strong');
-  text.textContent=label;
-  effect.append(text);
- }
- document.body.append(effect);
- setTimeout(()=>effect.remove(),type==='plates'||type==='finale'?1700:1200);
 }
 
 export function startRestClock(){
@@ -69,4 +28,28 @@ export function startRestClock(){
   requestAnimationFrame(tick);
  }
  tick();
+}
+
+export function bindSlideActions(root){
+ let drag=null;
+ root.addEventListener('pointerdown',event=>{
+  const thumb=event.target.closest('.slide-thumb');
+  const button=thumb?.closest('button[data-slide-action]:enabled');
+  if(!button||event.button!==0||!event.isPrimary||drag)return;
+  drag={button,id:event.pointerId,start:event.clientX,travel:Math.max(1,button.clientWidth-thumb.offsetWidth-8)};
+  button.setPointerCapture(event.pointerId);
+ });
+ root.addEventListener('pointermove',event=>{
+  if(drag?.id!==event.pointerId)return;
+  const distance=Math.max(0,Math.min(drag.travel,event.clientX-drag.start));
+  drag.button.style.setProperty('--slide-offset',distance+'px');
+ });
+ function end(event){
+  if(drag?.id!==event.pointerId)return;
+  const {button,start,travel}=drag;
+  drag=null;
+  button.style.removeProperty('--slide-offset');
+  if(event.type==='pointerup'&&event.clientX-start>=travel*.9)button.click();
+ }
+ for(const type of ['pointerup','pointercancel','lostpointercapture'])root.addEventListener(type,end);
 }

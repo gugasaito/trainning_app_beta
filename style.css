@@ -166,23 +166,34 @@ button.start-workout:disabled,button[data-action="start"]:disabled{opacity:.5}
 .training-page.exercise-immersive .session-progress,
 .training-page.exercise-immersive .activity-heading{display:none}
 .exercise-immersive .exercise-list{margin-top:0}
-.exercise-immersive .focus-exercise.is-running{
- background:linear-gradient(155deg,#ff942e,var(--accent) 58%);border:1px solid #c34c00;
- color:#fff;min-height:calc(100dvh - 38px);border-radius:26px;overflow:hidden
+html:has(.exercise-immersive){background:var(--peach)}
+html:has(.exercise-immersive .is-resting){background:#cef4f4}
+body:has(.exercise-immersive){background:transparent;min-height:100dvh}
+body:has(.exercise-immersive) > main{
+ min-height:100dvh;padding-bottom:max(24px,env(safe-area-inset-bottom))
+}
+.exercise-immersive .focus-exercise.is-running,
+.exercise-immersive .is-running .exercise-expanded{
+ background:transparent;border:0;border-radius:0;box-shadow:none;color:#241205
 }
 .exercise-immersive .exercise-row{padding:20px 16px 12px}
 .exercise-immersive .exercise-expand{color:#241205;font-size:clamp(19px,5vw,29px);pointer-events:none}
 .exercise-immersive .exercise-expand span[aria-hidden]{display:none}
 .exercise-immersive .exercise-expand small,.exercise-immersive .running-info small{color:#321707}
 .exercise-immersive .running-info strong{color:#291408;font-variant-numeric:tabular-nums}
-.immersive-actions{padding:0 16px 10px}
-.immersive-actions button{background:#ffe1c2;color:#351805;border-color:#b64a06;min-height:44px}
+.immersive-actions{display:grid;justify-items:center;padding:4px 16px 12px}
+.immersive-actions button.finish-exercise{
+ width:min(100%,340px);margin:0;background:var(--accent);color:#fff;
+ border:1px solid #b94808;font-weight:800;text-shadow:0 1px 2px #772500
+}
+.immersive-actions button.finish-exercise:disabled{opacity:.55}
+.interrupt-exercise{display:block;margin:22px auto 0;min-height:44px;background:transparent;color:#572600}
 .exercise-immersive .exercise-content{display:flex;flex-direction:column;gap:13px}
 .exercise-immersive .exercise-content[hidden]{display:none}
 .exercise-immersive .exercise-content > label{color:#301604}
 .exercise-immersive .series-list{order:-1;margin:0}
 .exercise-immersive .series-entry.your-turn{
- padding:17px;border:1px solid #bc591d;border-radius:18px;background:#fff2e4;color:#251a16
+ padding:12px 0;border:0;border-radius:0;background:transparent;box-shadow:none;color:#251a16
 }
 .exercise-immersive .your-turn .series-heading strong{font-size:clamp(24px,7vw,38px);line-height:1.1}
 .exercise-immersive .your-turn .series-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -208,77 +219,43 @@ button.start-workout:disabled,button[data-action="start"]:disabled{opacity:.5}
  border:11px solid #ff9b4e;box-shadow:0 0 58px #ff8d483f,inset 0 0 35px #ff753a35;
  font-size:clamp(104px,44vw,206px);font-weight:1000;line-height:1;color:#fff3e2;-webkit-text-stroke:3px currentColor;font-variant-numeric:tabular-nums
 }
-.countdown-pulse{animation:countdown-pulse .8s ease-out both}
-.countdown-ring.countdown-burst{font-size:clamp(52px,19vw,104px);animation:countdown-burst .34s ease-out both}
-.workout-effect{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:2000}
-.workout-effect strong{
- position:absolute;top:22%;left:50%;transform:translateX(-50%);text-align:center;
- color:#231509;background:#ffd779;padding:12px 17px;border-radius:12px;font-size:20px
-}
-.workout-effect > i{position:absolute;display:block}
 .exercise-immersive .reference-box{color:#16110d;background:#fff7ed}
 .exercise-immersive .reference-box strong{color:#ad4100}
 .exercise-immersive .reference-box small,.exercise-immersive .reference-box p{color:#111}
-.effect-fire::before,.effect-improvement::before,.effect-finale::before{
- content:"";position:absolute;inset:0;background:radial-gradient(circle,#ffecad 0%,#ff841b 24%,#b6310b 51%,#31100b 88%);
- animation:blast-glow .95s ease-out both
+
+.exercise-immersive{--rest-blue:#152d47}
+.exercise-immersive .running-info{
+ background:var(--rest-blue);color:#fff;border-radius:8px;padding:6px 8px
 }
-.effect-fire::after,.effect-improvement::after,.effect-finale::after,.effect-plates::after{
- content:"";position:absolute;left:50%;top:50%;width:28vmin;aspect-ratio:1;border:10px solid #ffb763;
- border-radius:50%;box-shadow:0 0 30px #ff5423,inset 0 0 20px #ffb763;
- animation:blast-ring .85s ease-out both
+.exercise-immersive .running-info small,.exercise-immersive .running-info strong{
+ color:inherit;background:transparent;padding:0
 }
-.effect-finale::before{animation-duration:1.32s}
-.effect-finale::after{animation-duration:1.24s;border-width:18px}
-.effect-fire > i,.effect-improvement > i,.effect-finale > i{
- top:50%;left:50%;width:var(--size);height:calc(var(--size) * 3);
- border-radius:50% 60% 28% 52%;
- background:linear-gradient(#fff0a0,#ff8522 42%,#be270c 88%,transparent);
- box-shadow:0 0 18px #ff570a;animation:series-fire .88s var(--delay) ease-out both
+.exercise-immersive .is-resting .exercise-number{background:var(--rest-blue);color:#fff}
+.immersive-actions button.interrupt-exercise{
+ margin:0;background:var(--accent);color:#fff;border-color:var(--accent);text-shadow:0 1px 2px #772500
 }
-.effect-improvement > i{background:linear-gradient(#fff8dd,#ffcf65 46%,#ff621d 84%,transparent)}
-.effect-finale > i{animation-duration:1.42s}
-.effect-plates > i{
- top:50%;left:50%;width:var(--size);aspect-ratio:1;box-sizing:border-box;border-radius:50%;
- border:3px solid #606873;
- background:
- radial-gradient(ellipse at 50% 19%,#16191e 0 9%,transparent 11%),
- radial-gradient(ellipse at 22% 70%,#15181e 0 10%,transparent 12%),
- radial-gradient(ellipse at 78% 70%,#15181e 0 10%,transparent 12%),
- radial-gradient(circle,transparent 0 9%,#929ba5 10% 14%,#252a31 16% 31%,#434b56 61%,#252930 64% 74%,#737b86 75%);
- mask-image:radial-gradient(circle,transparent 0 9%,#000 11%);
- box-shadow:inset 0 0 0 3px #252930;
- animation:plate-burst 1.42s var(--delay) cubic-bezier(.17,.6,.24,1) both
+.immersive-actions button.finish-exercise{border-color:var(--accent)}
+.exercise-immersive .your-turn .set-done.slide-action:not(:disabled){
+ background:var(--accent);color:#fff;border-color:var(--accent);text-shadow:0 1px 2px #772500
 }
-.workout-effect strong{z-index:1}
-.lifting-bar{
- position:absolute;top:50%;left:50%;width:min(54vw,260px);height:12px;
- background:linear-gradient(#dce8e6,#677670);border-radius:9px;
- animation:lift-bar .62s cubic-bezier(.2,.6,.4,1) both
+.rest-stage button.slide-action{background:var(--rest-blue);color:#fff;border-color:var(--rest-blue)}
+.exercise-immersive button.slide-action{
+ position:relative;min-height:56px;padding-left:56px;border-radius:28px;user-select:none
 }
-.lifting-bar i{
- position:absolute;top:50%;transform:translateY(-50%);width:32px;height:69px;
- border-radius:10px;border:4px solid #e29959;background:#303936
+.slide-thumb{
+ display:grid;place-items:center;position:absolute;top:4px;left:4px;
+ width:46px;height:46px;border-radius:50%;background:#fff;color:#152d47;
+ transform:translateX(var(--slide-offset,0px));touch-action:none;cursor:grab
 }
-.lifting-bar i:first-child{left:12%}.lifting-bar i:last-child{right:12%}
-@keyframes countdown-pulse{from{transform:scale(.87)}to{transform:scale(1)}}
-@keyframes countdown-burst{to{transform:scale(3.7);opacity:0;border-width:16px}}
-@keyframes blast-glow{0%{opacity:0}13%{opacity:.94}45%{opacity:.58}to{opacity:0}}
-@keyframes blast-ring{from{transform:translate(-50%,-50%) scale(.16);opacity:1}to{transform:translate(-50%,-50%) scale(5.7);opacity:0}}
-@keyframes series-fire{
- from{opacity:0;transform:translate(-50%,-50%) scale(.15) rotate(var(--angle))}
- 15%{opacity:1}
- to{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3) rotate(calc(var(--angle) + 90deg))}
+.slide-thumb svg{pointer-events:none}
+.rest-circle{
+ background:radial-gradient(circle,#1d4e75,var(--rest-blue) 69%);
+ animation:rest-glow 4s ease-in-out infinite
 }
-@keyframes plate-burst{
- from{opacity:0;transform:translate(-50%,-50%) scale(.2) rotateX(0deg) rotate(0deg)}
- 12%{opacity:1}
- 50%{transform:translate(calc(var(--dx) * .63),calc(var(--dy) * .65 - 15vh)) scale(1.13) rotateX(48deg) rotate(calc(var(--spin) * .42))}
- 75%{opacity:1}
- to{opacity:0;transform:translate(var(--dx),calc(var(--dy) + 13vh)) scale(.6) rotateX(300deg) rotate(var(--spin))}
+@keyframes rest-glow{
+ 0%,100%{box-shadow:0 0 16px 4px #54baffac,0 0 86px 22px #54baff00}
+ 50%{box-shadow:0 0 54px 16px #54baffff,0 0 86px 22px #54baffa8}
 }
-@keyframes lift-bar{from{opacity:0;transform:translate(-50%,80px)}40%{opacity:1}to{opacity:0;transform:translate(-50%,-85px)}}
 @media(prefers-reduced-motion:reduce){
- .countdown-ring,.countdown-ring.countdown-burst,.lifting-bar,.workout-effect > i{animation:none}
- .workout-effect > i,.lifting-bar,.workout-effect::before,.workout-effect::after{display:none}
+ .rest-circle{animation:none;box-shadow:0 0 19px 5px #54baffb0}
 }
