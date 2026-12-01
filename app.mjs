@@ -1,4 +1,4 @@
-import {workoutCountdown,startRestClock,bindSlideActions} from './workout-effects.mjs';
+import {workoutCountdown,startRestClock,bindSlideActions,fadeWorkout} from './workout-effects.mjs';
 import {bodyCompositionRange,bodyCompositionPanel,bodyMeasurementDialog,evolutionTabs,updateBodyMeasurement} from './body-composition.mjs';
 import {evolutionRange,evolutionSummary,evolutionPanel,bodyProfileAt} from './evolution.mjs';
 import {feedbackKind,feedbackIcon} from './feedback.mjs';
@@ -47,9 +47,13 @@ async function startWithCountdown(validate){
  if(countingDown)return false;
  countingDown=true;
  try{
-  await workoutCountdown();
-  if(accounts.uid!==owner||page!=='train')return false;
-  return save(validate());
+  return await workoutCountdown(()=>{
+   if(accounts.uid!==owner||page!=='train'||!save(validate()))return false;
+   rest=null;
+   render();
+   scrollTo(0,0);
+   return true;
+  });
  }finally{countingDown=false;}
 }
 function render(){if(fatal)return;
@@ -99,6 +103,7 @@ if(b.dataset.expand){const id=b.dataset.expand;if(openExercises.has(id))openExer
 if(b.hasAttribute('data-next-series')){
  rest=null;
  render();
+ fadeWorkout($('#app'));
  document.querySelector('.your-turn .series-heading strong')?.focus({preventScroll:true});
  return;
 }
@@ -116,6 +121,7 @@ if(b.dataset.setDone){
     message(label||'Série concluída.');
    }
    render();
+   if(exercise.kind!=='cardio'&&sets[index].done)fadeWorkout($('#app'));
    document.querySelector('[data-next-series], .exercise-immersive [data-complete-exercise]:enabled')?.focus({preventScroll:true});
   }
  }catch(e){message(e.message,'error');}
@@ -123,14 +129,14 @@ if(b.dataset.setDone){
 }
 if(b.dataset.reopenWorkout){const session=getData().sessions.find(s=>s.id===b.dataset.reopenWorkout);if(!session||session.status!=='finished')return;$('#app').insertAdjacentHTML('beforeend',resumeDialog(session.id,!!session.health));$('#resume-workout-dialog').showModal();return;}
 if(b.dataset.confirmResume){try{const next=reopenWorkout(getData(),b.dataset.confirmResume);if(save(next)){page='train';openExercises.clear();document.querySelector('#resume-workout-dialog')?.remove();render();scrollTo(0,0);message('Treino retomado. Seus dados foram mantidos; escolha o exercício para continuar.');}}catch(e){message(e.message,'error');}return;}
-if(b.dataset.workoutAction){try{const action=b.dataset.workoutAction;if(action==='start'){const workout=day,gym=selectedGym;if(await startWithCountdown(()=>beginWorkout(getData(),workout,gym,seed.exercises))){rest=null;render();scrollTo(0,0);}return;}let next=getData();if(action==='finish')next=recordCardioDuration(next,selectedSession,seed.exercises);const i=next.sessions.findIndex(s=>s.status!=='finished');next.sessions[i]=transition(next.sessions[i],action);if(save(next)){rest=null;render();if(action==='finish'){window.dispatchEvent(new Event('fullbody:session-finished'));message('Treino finalizado! Sincronização pendente.');}}}catch(e){message(e.message,'error');}return;}
+if(b.dataset.workoutAction){try{const action=b.dataset.workoutAction;if(action==='start'){const workout=day,gym=selectedGym;await startWithCountdown(()=>beginWorkout(getData(),workout,gym,seed.exercises));return;}let next=getData();if(action==='finish')next=recordCardioDuration(next,selectedSession,seed.exercises);const i=next.sessions.findIndex(s=>s.status!=='finished');next.sessions[i]=transition(next.sessions[i],action);if(save(next)){rest=null;render();if(action==='finish'){window.dispatchEvent(new Event('fullbody:session-finished'));message('Treino finalizado! Sincronização pendente.');}}}catch(e){message(e.message,'error');}return;}
 if(b.id==='more-workouts'){$('.workout-tabs').scrollBy({left:200,behavior:'smooth'});return;}
 if(b.id==='choose-plan'){$('#app').insertAdjacentHTML('beforeend',planDialog(state,source.exercises));$('#plan-dialog').showModal();return;}
 if(b.hasAttribute('data-close-dialog')){b.closest('dialog').remove();return;}
 if(b.dataset.plan){planId=b.dataset.plan;day=plansFor(state,source.exercises).find(p=>p.id===planId).workouts[0].id;openExercises.clear();render();return;}
 if(b.id==='add-draft-workout'){const count=document.querySelectorAll('.draft-workout').length;if(count>=26)return;$('#draft-workouts').insertAdjacentHTML('beforeend',draftWorkout(count));return;}
 if(b.id==='add-cardio'||b.id==='add-gym'){const cardio=b.id==='add-cardio';$('#app').insertAdjacentHTML('beforeend',`<dialog id="entry-dialog"><div class="dialog-heading"><h2>${cardio?'Adicionar cardio':'Adicionar academia'}</h2><button data-close-dialog aria-label="Fechar">×</button></div><form id="${cardio?'new-cardio':'new-gym'}"><label>Nome<input name="name" required maxlength="${cardio?150:100}"></label>${cardio?'<label>Duração prevista (minutos)<input name="minutes" required type="number" min="1" max="1000" value="20"></label>':''}<button type="submit" class="finish-exercise">Adicionar</button></form></dialog>`);$('#entry-dialog').showModal();return;}
-if(b.dataset.completeExercise||b.dataset.redoExercise){try{const done=!!b.dataset.completeExercise,id=b.dataset.completeExercise||b.dataset.redoExercise;let updated=getData();const ex=seed.exercises.find(e=>e.id===id);if(done&&ex?.kind==='cardio'){state=recordCardioDuration(updated,selectedSession,seed.exercises);const rec=record(ex);if(rec.sets[0].value===null){rec.sets[0].value=Math.floor(exerciseDuration(updated.sessions.find(s=>s.id===selectedSession),id)/1000);rec.sets[0].done=true;rec.sets[0].completedAt=Date.now();}updated=state;}if(save(markExerciseDone(updated,selectedSession,id,done,seed.exercises))){rest=null;render();if(done){scrollTo(0,0);}message(done?'Exercício finalizado! Seus dados estão protegidos.':'Exercício liberado. Dados anteriores preservados; toque em Iniciar exercício para um novo intervalo.');}}catch(e){message(e.message,'error');}return;}if(b.dataset.exerciseAction){
+if(b.dataset.completeExercise||b.dataset.redoExercise){try{const done=!!b.dataset.completeExercise,id=b.dataset.completeExercise||b.dataset.redoExercise;let updated=getData();const ex=seed.exercises.find(e=>e.id===id);if(done&&ex?.kind==='cardio'){state=recordCardioDuration(updated,selectedSession,seed.exercises);const rec=record(ex);if(rec.sets[0].value===null){rec.sets[0].value=Math.floor(exerciseDuration(updated.sessions.find(s=>s.id===selectedSession),id)/1000);rec.sets[0].done=true;rec.sets[0].completedAt=Date.now();}updated=state;}if(save(markExerciseDone(updated,selectedSession,id,done,seed.exercises))){rest=null;render();if(done){scrollTo(0,0);fadeWorkout($('#app'));}message(done?'Exercício finalizado! Seus dados estão protegidos.':'Exercício liberado. Dados anteriores preservados; toque em Iniciar exercício para um novo intervalo.');}}catch(e){message(e.message,'error');}return;}if(b.dataset.exerciseAction){
  try{
   const id=b.dataset.exerciseId,gym=selectedGym;
   const starting=b.dataset.exerciseAction==='start';
