@@ -40,7 +40,7 @@ Não houve login nas contas reais nem leitura/escrita de dados reais do Firebase
 
 ## Publicação e referências
 
-GitHub Pages: branch main, pasta /(root). O arquivo .nojekyll acompanha o pacote. URL: https://gugasaito.github.io/trainning_app/
+GitHub Pages do BETA: repositório gugasaito/trainning_app_beta, branch main, pasta /(root). O arquivo .nojekyll acompanha o pacote. URL: https://gugasaito.github.io/trainning_app_beta/
 
 Firebase: https://firebase.google.com/docs/firestore/security/rules-conditions
 Transações: https://firebase.google.com/docs/firestore/manage-data/transactions
