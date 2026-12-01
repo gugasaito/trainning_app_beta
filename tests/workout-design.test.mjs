@@ -42,10 +42,10 @@ test('rest replaces the series controls until the next series is requested',()=>
  assert.match(resting,/data-rest-clock="\d+"/);
  assert.match(resting,/data-next-series/);
  assert.match(resting,/<fieldset hidden/);
- assert.doesNotMatch(resting,/data-complete-exercise/);
+ assert.doesNotMatch(resting,/data-complete-exercise|data-exercise-action="interrupt"/);
  const next=workoutMarkup(context);
  assert.match(next,/Finalizar série/);
- assert.doesNotMatch(next,/data-set="0"|data-rest-clock|data-set-done="A1"[^>]+disabled/);
+ assert.doesNotMatch(next,/data-set="0"|data-rest-clock|Sua vez|data-set-done="A1"[^>]+disabled/);
  assert.deepEqual(seriesImprovement(setDone(data,id,'A1',1,base,now+900).records[0].sets,1),['reps']);
 });
 

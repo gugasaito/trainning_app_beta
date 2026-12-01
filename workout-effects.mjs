@@ -32,15 +32,22 @@ export function workoutEffect(type,label=''){
  effect.setAttribute('aria-hidden','true');
  if(type==='lift'){
   effect.innerHTML='<div class="lifting-bar"><i></i><i></i></div>';
- }else{
-  for(let index=0;index<(type==='plates'?18:24);index++){
+ }else if(!reducedMotion()){
+  const plates=type==='plates',finale=type==='finale';
+  const count=plates?12:finale?54:34;
+  const fragment=document.createDocumentFragment();
+  for(let index=0;index<count;index++){
    const particle=document.createElement('i');
-   particle.style.setProperty('--angle',index*15+'deg');
-   particle.style.setProperty('--distance',100+index%5*27+'px');
-   particle.style.setProperty('--left',(index*37%93+3)+'%');
-   particle.style.setProperty('--delay',index%6*48+'ms');
-   effect.append(particle);
+   const angle=2*Math.PI*index/count,reach=.58+(index%5)*.13;
+   particle.style.setProperty('--dx',Math.cos(angle)*reach*54+'vw');
+   particle.style.setProperty('--dy',Math.sin(angle)*reach*44+'vh');
+   particle.style.setProperty('--angle',angle+'rad');
+   particle.style.setProperty('--delay',index%6*26+'ms');
+   particle.style.setProperty('--spin',(index%2?1:-1)*(440+index*27)+'deg');
+   particle.style.setProperty('--size',(plates?43+index%5*10:12+index%4*7)+'px');
+   fragment.append(particle);
   }
+  effect.append(fragment);
  }
  if(label){
   const text=document.createElement('strong');
@@ -48,7 +55,7 @@ export function workoutEffect(type,label=''){
   effect.append(text);
  }
  document.body.append(effect);
- setTimeout(()=>effect.remove(),type==='plates'?1450:950);
+ setTimeout(()=>effect.remove(),type==='plates'||type==='finale'?1700:1200);
 }
 
 export function startRestClock(){
